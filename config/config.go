@@ -8,7 +8,6 @@ import (
 type Config struct {
 	Port        string
 	DatabaseURL string
-	JWTSecret   string
 }
 
 func getEnv(key, fallback string) string {
@@ -30,7 +29,6 @@ func Load() *Config {
 	cfg := &Config{
 		Port:        getEnv("PORT", "8080"),
 		DatabaseURL: mustGetEnv("DATABASE_URL"),
-		JWTSecret:   mustGetEnv("JWT_SECRET"),
 	}
 	return cfg
 }
