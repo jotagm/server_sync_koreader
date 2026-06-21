@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: koreader-postgres
+    environment:
+      POSTGRES_USER: koreader
+      POSTGRES_PASSWORD: koreader
+      POSTGRES_DB: koreader
+    ports:
+      - "5432:5432"
+    volumes:
+      - koreader-pgdata:/var/lib/postgresql/data
+
+volumes:
+  koreader-pgdata:
