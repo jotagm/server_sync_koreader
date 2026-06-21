@@ -30,6 +30,7 @@ func NewRouter(pool *pgxpool.Pool) http.Handler {
 	r.Group(func(r chi.Router) {
 		r.Use(BasicAuthMiddleware(pool))
 		r.Put("/syncs/progress", sync.Sincronizar)
+		r.Get("/syncs/progress", sync.ListarProgressos)
 		r.Get("/syncs/progress/{document}", sync.BuscarLeituraPorIdUsuario)
 
 		r.Post("/queue", delivery.EnfileirarLivro)

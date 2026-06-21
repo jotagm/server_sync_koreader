@@ -20,6 +20,29 @@ func SalvarProgresso(ctx context.Context, pool *pgxpool.Pool, p *domain.Progress
 	return err
 }
 
+func ListarProgressos(ctx context.Context, pool *pgxpool.Pool, userID int) ([]domain.Progress, error) {
+	rows, err := pool.Query(ctx, `
+        SELECT id, user_id, document, progress, percentage, device, updated_at
+        FROM progress
+        WHERE user_id = $1
+        ORDER BY updated_at DESC
+    `, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var progressos []domain.Progress
+	for rows.Next() {
+		var p domain.Progress
+		if err := rows.Scan(&p.ID, &p.UserID, &p.Document, &p.Progress, &p.Percentage, &p.Device, &p.UpdatedAt); err != nil {
+			return nil, err
+		}
+		progressos = append(progressos, p)
+	}
+	return progressos, nil
+}
+
 func BuscarProgresso(ctx context.Context, pool *pgxpool.Pool, userID int, document string) (*domain.Progress, error) {
 	progress := &domain.Progress{}
 	err := pool.QueryRow(ctx, `

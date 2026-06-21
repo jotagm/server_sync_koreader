@@ -58,6 +58,27 @@ func (h *SyncHandler) Sincronizar(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+func (h *SyncHandler) ListarProgressos(w http.ResponseWriter, r *http.Request) {
+	userID, ok := UserIDFromContext(r.Context())
+	if !ok {
+		http.Error(w, "não autenticado", http.StatusUnauthorized)
+		return
+	}
+
+	progressos, err := repository.ListarProgressos(r.Context(), h.pool, userID)
+	if err != nil {
+		http.Error(w, "erro interno", http.StatusInternalServerError)
+		return
+	}
+
+	if progressos == nil {
+		progressos = []domain.Progress{}
+	}
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(progressos)
+}
+
 func (h *SyncHandler) BuscarLeituraPorIdUsuario(w http.ResponseWriter, r *http.Request) {
 	userID, ok := UserIDFromContext(r.Context())
 	if !ok {
