@@ -1,0 +1,17 @@
+# binários
+koreader-server
+*.exe
+
+# ambiente
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+
+# docker local
+docker-compose.override.yml
+
+# go
+vendor/
