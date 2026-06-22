@@ -8,15 +8,14 @@ import (
 	"koreader-server/internal/repository"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type SyncHandler struct {
-	pool *pgxpool.Pool
+	progress repository.ProgressRepository
 }
 
-func NewSyncHandler(pool *pgxpool.Pool) *SyncHandler {
-	return &SyncHandler{pool: pool}
+func NewSyncHandler(progress repository.ProgressRepository) *SyncHandler {
+	return &SyncHandler{progress: progress}
 }
 
 type syncRequest struct {
@@ -30,7 +29,6 @@ type syncRequest struct {
 
 func (h *SyncHandler) Sincronizar(w http.ResponseWriter, r *http.Request) {
 	var req syncRequest
-
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "body inválido", http.StatusBadRequest)
 		return
@@ -50,7 +48,7 @@ func (h *SyncHandler) Sincronizar(w http.ResponseWriter, r *http.Request) {
 		Device:     req.Device,
 	}
 
-	if err := repository.SalvarProgresso(r.Context(), h.pool, p); err != nil {
+	if err := h.progress.SalvarProgresso(r.Context(), p); err != nil {
 		http.Error(w, "erro interno", http.StatusInternalServerError)
 		return
 	}
@@ -65,7 +63,7 @@ func (h *SyncHandler) ListarProgressos(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	progressos, err := repository.ListarProgressos(r.Context(), h.pool, userID)
+	progressos, err := h.progress.ListarProgressos(r.Context(), userID)
 	if err != nil {
 		http.Error(w, "erro interno", http.StatusInternalServerError)
 		return
@@ -88,7 +86,7 @@ func (h *SyncHandler) BuscarLeituraPorIdUsuario(w http.ResponseWriter, r *http.R
 
 	document := chi.URLParam(r, "document")
 
-	p, err := repository.BuscarProgresso(r.Context(), h.pool, userID, document)
+	p, err := h.progress.BuscarProgresso(r.Context(), userID, document)
 	if err != nil {
 		http.Error(w, "progresso não encontrado", http.StatusNotFound)
 		return

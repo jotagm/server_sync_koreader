@@ -6,16 +6,14 @@ import (
 
 	"koreader-server/internal/repository"
 	"koreader-server/internal/service"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type AuthHandler struct {
-	pool *pgxpool.Pool
+	users repository.UserRepository
 }
 
-func NewAuthHandler(pool *pgxpool.Pool) *AuthHandler {
-	return &AuthHandler{pool: pool}
+func NewAuthHandler(users repository.UserRepository) *AuthHandler {
+	return &AuthHandler{users: users}
 }
 
 type authRequest struct {
@@ -36,7 +34,7 @@ func (h *AuthHandler) CriarUsuario(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := repository.CriarUsuario(r.Context(), h.pool, req.Username, hash); err != nil {
+	if err := h.users.CriarUsuario(r.Context(), req.Username, hash); err != nil {
 		http.Error(w, "usuário já existe", http.StatusConflict)
 		return
 	}
@@ -52,7 +50,7 @@ func (h *AuthHandler) AutenticarUsuario(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	user, err := repository.BuscarUsuarioPorUsername(r.Context(), h.pool, username)
+	user, err := h.users.BuscarUsuarioPorUsername(r.Context(), username)
 	if err != nil || user == nil {
 		http.Error(w, "usuário não encontrado", http.StatusUnauthorized)
 		return

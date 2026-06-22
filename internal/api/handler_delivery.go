@@ -10,17 +10,16 @@ import (
 	"koreader-server/internal/repository"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 const maxUploadSize = 64 << 20 // 64MB
 
 type DeliveryHandler struct {
-	pool *pgxpool.Pool
+	delivery repository.DeliveryRepository
 }
 
-func NewDeliveryHandler(pool *pgxpool.Pool) *DeliveryHandler {
-	return &DeliveryHandler{pool: pool}
+func NewDeliveryHandler(delivery repository.DeliveryRepository) *DeliveryHandler {
+	return &DeliveryHandler{delivery: delivery}
 }
 
 func (h *DeliveryHandler) EnfileirarLivro(w http.ResponseWriter, r *http.Request) {
@@ -50,7 +49,7 @@ func (h *DeliveryHandler) EnfileirarLivro(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	id, err := repository.EnfileirarLivro(r.Context(), h.pool, userID, header.Filename, content)
+	id, err := h.delivery.EnfileirarLivro(r.Context(), userID, header.Filename, content)
 	if err != nil {
 		http.Error(w, "erro ao enfileirar livro", http.StatusInternalServerError)
 		return
@@ -68,7 +67,7 @@ func (h *DeliveryHandler) BuscarPendentes(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	deliveries, err := repository.BuscarPendentes(r.Context(), h.pool, userID)
+	deliveries, err := h.delivery.BuscarPendentes(r.Context(), userID)
 	if err != nil {
 		http.Error(w, "erro interno", http.StatusInternalServerError)
 		return
@@ -101,7 +100,7 @@ func (h *DeliveryHandler) DownloadLivro(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	d, err := repository.BuscarLivroPorID(r.Context(), h.pool, id, userID)
+	d, err := h.delivery.BuscarLivroPorID(r.Context(), id, userID)
 	if err != nil {
 		http.Error(w, "livro não encontrado", http.StatusNotFound)
 		return
@@ -126,7 +125,7 @@ func (h *DeliveryHandler) ConfirmarEntrega(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	if err := repository.MarcarComoEntregue(r.Context(), h.pool, id, userID); err != nil {
+	if err := h.delivery.MarcarComoEntregue(r.Context(), id, userID); err != nil {
 		http.Error(w, "erro ao confirmar entrega", http.StatusInternalServerError)
 		return
 	}

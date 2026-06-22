@@ -6,15 +6,16 @@ import (
 
 	"koreader-server/internal/repository"
 	"koreader-server/internal/service"
-
-	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type contextKey string
 
 const userContextKey contextKey = "user_id"
 
-func BasicAuthMiddleware(pool *pgxpool.Pool) func(http.Handler) http.Handler {
+// ExportedUserContextKey expõe a chave do contexto para uso nos testes.
+const ExportedUserContextKey = userContextKey
+
+func BasicAuthMiddleware(users repository.UserRepository) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			username := r.Header.Get("x-auth-user")
@@ -24,7 +25,7 @@ func BasicAuthMiddleware(pool *pgxpool.Pool) func(http.Handler) http.Handler {
 				return
 			}
 
-			user, err := repository.BuscarUsuarioPorUsername(r.Context(), pool, username)
+			user, err := users.BuscarUsuarioPorUsername(r.Context(), username)
 			if err != nil || user == nil {
 				http.Error(w, "credenciais inválidas", http.StatusUnauthorized)
 				return
