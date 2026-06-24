@@ -16,6 +16,7 @@ func NewRouter(pool *pgxpool.Pool) http.Handler {
 	delivery := repository.NewDeliveryRepository(pool)
 
 	r := chi.NewRouter()
+	r.Use(CORSMiddleware)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
 
